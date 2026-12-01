@@ -59,7 +59,7 @@ cache, our build agents quickly achieve "429 Too Many Requests".
   We want a much simpler, lower-maintenance solution.
 * Conventional proxies such as [Squid](https://www.squid-cache.org/) and [nginx](https://nginx.org/):  
   We believe implementing this as a servlet will be simpler and more precise than configuring a full-featured proxy system.
-* [Tiny Maven Proxy](https://github.com/timboudreau/tiny-maven-proxy):
+* [Tiny Maven Proxy](https://github.com/timboudreau/tiny-maven-proxy):  
   This is very close to our vision.  We want an even simpler implementation with fewer 3rd-party dependencies that can be
   deployed as a standard WAR file.
 * [git-pkgs proxy](https://github.com/git-pkgs/proxy):  
