@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ao-maven-repository-cache - Lightweight, self-hosted Maven Central cache with upstream request throttling, deployable as a web application (WAR).
+Copyright (C) 2026  AO Industries, Inc.
+    support@aoindustries.com
+    7262 Bull Pen Cir
+    Mobile, AL 36695
+
+This file is part of ao-maven-repository-cache.
+
+ao-maven-repository-cache is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+ao-maven-repository-cache is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with ao-maven-repository-cache.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+                      https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+  version="6.0"
+  metadata-complete="false">
+  <display-name>@{project.name} @{project.version}</display-name>
+  <description>@{project.description}</description>
+
+  <context-param>
+    <description>
+      The path to the immutable artifact file store, relative to servlet container process current directory.
+      Defaults to "var/ao-maven-repository-cache" (compatible with AOServ Platform).
+    </description>
+    <param-name>com.aoapps.maven.repository.fileCache.path</param-name>
+    <param-value>var/ao-maven-repository-cache</param-value>
+  </context-param>
+
+  <context-param>
+    <description>
+      The duration to keep 404 negative cache in milliseconds.
+      Defaults to "86400000" (24 hours).
+    </description>
+    <param-name>com.aoapps.maven.repository.heapCache.negativeTtl</param-name>
+    <param-value>86400000</param-value>
+  </context-param>
+
+  <context-param>
+    <description>
+      The duration to keep metadata cache in milliseconds.
+      Defaults to "86400000" (24 hours).
+    </description>
+    <param-name>com.aoapps.maven.repository.heapCache.metaTtl</param-name>
+    <param-value>86400000</param-value>
+  </context-param>
+
+  <context-param>
+    <description>
+      The time between requests to Maven Central, in milliseconds.
+      Defaults to "200", for at most five requests per second.
+    </description>
+    <param-name>com.aoapps.maven.repository.request.timeBetween</param-name>
+    <param-value>200</param-value>
+  </context-param>
+
+  <context-param>
+    <description>
+      The time between requests to Maven Central after an error, in milliseconds.
+      Defaults to "10000" (10 seconds).
+    </description>
+    <param-name>com.aoapps.maven.repository.request.errorTimeBetween</param-name>
+    <param-value>10000</param-value>
+  </context-param>
+
+  <context-param>
+    <description>
+      The time between requests to Maven Central after a HTTP 429, in milliseconds.
+      Defaults to "60000" (1 minute).
+    </description>
+    <param-name>com.aoapps.maven.repository.request.rateLimitedTimeBetween</param-name>
+    <param-value>60000</param-value>
+  </context-param>
+
+  <context-param>
+    <description>
+      The timeout for requests to Maven Central, in milliseconds.
+      Defaults to "30000" (30 seconds).
+    </description>
+    <param-name>com.aoapps.maven.repository.request.timeout</param-name>
+    <param-value>30000</param-value>
+  </context-param>
+
+  <!-- Require all session attributes to be Serializable -->
+  <distributable />
+
+  <session-config>
+    <session-timeout>30</session-timeout>
+    <cookie-config>
+      <http-only>true</http-only>
+      <!-- Runs http:// on private IP address only:
+      <secure>@{session.cookie.secure}</secure>
+      -->
+    </cookie-config>
+    <!-- Block any servlet container URL rewriting -->
+    <tracking-mode>COOKIE</tracking-mode>
+  </session-config>
+
+  <!-- Prevents any sessions from being created -->
+  <filter>
+    <filter-name>com.aoapps.servlet.filter.NoSessionFilter</filter-name>
+    <filter-class>com.aoapps.servlet.filter.NoSessionFilter</filter-class>
+    <init-param>
+      <param-name>cookieUrlParamPrefix</param-name>
+      <param-value>cookie:</param-value>
+    </init-param>
+    <!-- No cookies required
+    <init-param>
+      <param-name>cookieNames</param-name>
+      <param-value>user</param-value>
+    </init-param>
+    -->
+  </filter>
+  <filter-mapping>
+    <filter-name>com.aoapps.servlet.filter.NoSessionFilter</filter-name>
+    <url-pattern>/*</url-pattern>
+    <dispatcher>REQUEST</dispatcher>
+    <dispatcher>ERROR</dispatcher>
+  </filter-mapping>
+
+  <!--
+    Gets Tomcat's parallel deployment version.  Used after parallel deployment to catch
+    any silent failures by proactively verifying the correct version is running.
+  -->
+  <servlet>
+    <servlet-class>com.aoapps.servlet.tomcat.GetParallelDeploymentVersion</servlet-class>
+    <servlet-name>com.aoapps.servlet.tomcat.GetParallelDeploymentVersion</servlet-name>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>com.aoapps.servlet.tomcat.GetParallelDeploymentVersion</servlet-name>
+    <url-pattern>/ao-servlet-util/tomcat/GetParallelDeploymentVersion</url-pattern>
+  </servlet-mapping>
+
+  <!--
+    Gets the deployed WAR file MD5 fingerprint.  Used after deployment to catch
+    any silent failures by proactively verifying the correct artifact is running.
+  -->
+  <servlet>
+    <servlet-class>com.aoapps.servlet.tomcat.GetWarFileFingerprint</servlet-class>
+    <servlet-name>com.aoapps.servlet.tomcat.GetWarFileFingerprint</servlet-name>
+    <load-on-startup>1</load-on-startup>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>com.aoapps.servlet.tomcat.GetWarFileFingerprint</servlet-name>
+    <url-pattern>/ao-servlet-util/tomcat/GetWarFileFingerprint</url-pattern>
+  </servlet-mapping>
+  <security-role>
+    <description>Protecting with the same role as used to deploy via Tomcat manager</description>
+    <role-name>manager-script</role-name>
+  </security-role>
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>AO Servlet Util / Tomcat</web-resource-name>
+      <url-pattern>/ao-servlet-util/tomcat/*</url-pattern>
+    </web-resource-collection>
+    <auth-constraint>
+      <role-name>manager-script</role-name>
+    </auth-constraint>
+    <!-- Runs http:// on private IP address only:
+    <user-data-constraint>
+      <transport-guarantee>CONFIDENTIAL</transport-guarantee>
+    </user-data-constraint>
+    -->
+  </security-constraint>
+  <login-config>
+    <auth-method>BASIC</auth-method>
+    <realm-name>Tomcat Manager Application</realm-name>
+  </login-config>
+
+  <!-- Error Pages -->
+  <!-- Using error pages from ao-error-pages:/META-INF/web-fragment.xml -->
+
+</web-app>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ao-maven-repository-cache - Lightweight, self-hosted Maven Central cache with upstream request throttling, deployable as a web application (WAR).
+Copyright (C) 2026  AO Industries, Inc.
+    support@aoindustries.com
+    7262 Bull Pen Cir
+    Mobile, AL 36695
+
+This file is part of ao-maven-repository-cache.
+
+ao-maven-repository-cache is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+ao-maven-repository-cache is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with ao-maven-repository-cache.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<jsp:root
+  xmlns:ao="https://oss.aoapps.com/taglib/"
+  xmlns:core="https://semanticcms.com/core/taglib/"
+  xmlns:jsp="http://java.sun.com/JSP/Page"
+  xmlns:section="https://semanticcms.com/section/taglib/"
+  version="2.1"
+>
+  <jsp:directive.page language="java" pageEncoding="UTF-8" />
+  <jsp:directive.page session="false" />
+  <core:page
+    title="@{documented.name}"
+    description="@{documented.description}"
+    datePublished="2026-11-30T19:37:16Z"
+  >
+    <core:child page="changelog.jspx" />
+    <core:child page="apidocs/index.jspx" />
+    <header>
+      <ao:include
+        page="/ao-badges/badges.inc.jspx"
+        arg.projectStatus="alpha"
+        arg.managementStatus="preview"
+        arg.packagingStatus="developmental"
+        arg.javaseVersion="@{documented.javase.version}"
+        arg.jakartaeeVersion="@{documented.javaee.version}"
+        arg.semanticVersioning="2.0.0"
+        arg.license="lgpl-3.0"
+        arg.scmUrl="@{project.scm.url}"
+        arg.githubBuildWorkflow="Build"
+        arg.githubBuildFile="build.yml"
+        arg.mavenBadge="maven-central"
+        arg.groupId="@{project.groupId}"
+        arg.artifactId="@{documented.artifactId}"
+        arg.sonarQualityGate="true"
+        arg.sonarLinesOfCode="true"
+        arg.sonarReliability="true"
+        arg.sonarSecurity="true"
+        arg.sonarMaintainability="true"
+        arg.sonarCoverage="true"
+      />
+    </header>
+    <p>
+      @{documented.description}
+    </p>
+    <section:nav label="Project Links">
+      <ul>
+        <li><core:link page="index.jspx">Project Home</core:link></li>
+        <li><core:link page="changelog.jspx">Changelog</core:link></li>
+        <li><core:link page="apidocs/index.jspx">API Docs</core:link></li>
+        <li><ao:a href="https://central.sonatype.com/artifact/${ao:encodeURIComponent('@{project.groupId}')}/${ao:encodeURIComponent('@{documented.artifactId}')}">Central Repository</ao:a></li>
+        <li><ao:a href="@{project.scm.url}">GitHub</ao:a></li>
+      </ul>
+    </section:nav>
+    <section:section label="Features">
+      <ul>
+        <li>Self-contained WAR deployment.</li>
+        <li>Minimal 3rd-party dependencies.</li>
+        <li>Very low maintenance.</li>
+        <li>Serializes and rate-limits access to Maven Central to avoid HTTP 429 (Too Many Requests) responses.</li>
+        <li>Trivially horizontally scalable even on ephemeral storage.</li>
+        <li>The biggest feature: lack of features.</li>
+      </ul>
+    </section:section>
+    <section:section label="Non-Goals">
+      <ul>
+        <li>Publishing/deployment.</li>
+        <li>Web interface.</li>
+        <li>Authentication.</li>
+        <li>Artifact modification.</li>
+        <li>Cache eviction / clean-up of old artifacts.</li>
+        <li>Snapshot artifact resolution.</li>
+        <li>Checksum or signature validation: this is done within the <ao:a href="https://maven.apache.org/">Maven</ao:a> builds.</li>
+        <li>Search, indexing, or directory listings.</li>
+        <li>Alternate or multiple repositories.</li>
+        <li>General-purpose reverse proxy.</li>
+        <li>BLOB stores, databases, or persistence mechanisms more sophisticated than immutable files.</li>
+        <li>Statistics, metrics, health checks.</li>
+      </ul>
+    </section:section>
+    <section:section label="Motivation">
+      <p>
+        Our <ao:a href="https://www.jenkins.io/">Jenkins</ao:a> builds use per-workspace and per-JDK <code>.m2/repository-jdk-<var>version</var></code>
+        repositories.  This results in frequent requests to <ao:a href="https://central.sonatype.com/">Maven Central</ao:a>.  Without a shared artifact
+        cache, our build agents quickly achieve "429 Too Many Requests".
+      </p>
+    </section:section>
+    <section:aside label="Evaluated Alternatives">
+      <ul>
+        <li><ao:a href="https://www.sonatype.com/products/sonatype-nexus-repository">Sonatype Nexus Repository</ao:a>:
+          <p>
+            Provides considerably more functionality than our builds require; we were only using it as a caching proxy.
+            We want a much simpler, lower-maintenance solution.
+          </p>
+        </li>
+        <li>Conventional proxies such as <ao:a href="https://www.squid-cache.org/">Squid</ao:a> and <ao:a href="https://nginx.org/">nginx</ao:a>:
+          <p>
+            We believe implementing this as a servlet will be simpler and more precise than configuring a full-featured proxy system.
+          </p>
+        </li>
+        <li><ao:a href="https://github.com/timboudreau/tiny-maven-proxy">Tiny Maven Proxy</ao:a>:
+          <p>
+            This is very close to our vision.  We want an even simpler implementation with fewer 3rd-party dependencies that can be
+            deployed as a standard WAR file.
+          </p>
+        </li>
+        <li><ao:a href="https://github.com/git-pkgs/proxy">git-pkgs proxy</ao:a>:
+          <p>
+            This project is alive and flourishing and was a strong consideration.  We are looking for a hyper-targeted
+            solution: Maven Central caching only.
+          </p>
+        </li>
+        <li><ao:a href="https://github.com/dzikoysk/reposilite">Reposilite</ao:a>:
+          <p>
+            This is closer in functionality to <ao:a href="https://www.sonatype.com/products/sonatype-nexus-repository">Sonatype Nexus Repository</ao:a>.
+            We are looking for a near-zero-maintenance solution.
+          </p>
+        </li>
+      </ul>
+    </section:aside>
+  </core:page>
+</jsp:root>

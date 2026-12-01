@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ao-maven-repository-cache - Lightweight, self-hosted Maven Central cache with upstream request throttling, deployable as a web application (WAR).
+Copyright (C) 2026  AO Industries, Inc.
+    support@aoindustries.com
+    7262 Bull Pen Cir
+    Mobile, AL 36695
+
+This file is part of ao-maven-repository-cache.
+
+ao-maven-repository-cache is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+ao-maven-repository-cache is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with ao-maven-repository-cache.  If not, see <https://www.gnu.org/licenses/>.
+-->
+
+<!-- META-INF/context.xml is used for local development deployment only -->
+<Context path="/ao-maven-repository-cache">
+
+  <Parameter
+    description="The path to the immutable artifact file store, relative to servlet container process current directory.
+Defaults to &quot;var/ao-maven-repository-cache&quot; (compatible with AOServ Platform)."
+    name="com.aoapps.maven.repository.fileCache.path" value="/var/tmp/@{user.name}/ao-maven-repository-cache"
+    override="false"
+  />
+
+</Context>
