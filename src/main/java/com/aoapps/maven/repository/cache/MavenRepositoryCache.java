@@ -44,7 +44,7 @@ import java.util.logging.Logger;
  *
  * @author  AO Industries, Inc.
  */
-@WebServlet("/*")
+@WebServlet("/")
 public class MavenRepositoryCache extends HttpServlet {
 
   private static final Logger logger = Logger.getLogger(MavenRepositoryCache.class.getName());
@@ -108,64 +108,58 @@ public class MavenRepositoryCache extends HttpServlet {
   @Override
   protected void service(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
     // Request normalization
+    if (req.getPathInfo() != null) {
+      throw new ServletException("pathInfo is not null: " + req.getPathInfo());
+    }
     if (req.getQueryString() != null) {
       logger.fine("Returning 404 for request with query string");
-      resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+      resp.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
-    if (!req.getServletPath().isEmpty()) {
-      throw new ServletException("Servlet not mapped to /*");
+    String servletPath = req.getServletPath();
+    if (!servletPath.startsWith("/")) {
+      throw new ServletException("servletPath does not start with slash: " + servletPath);
     }
-    String pathInfo = req.getPathInfo();
-    if (pathInfo == null) {
-      throw new ServletException("No path info");
-    }
-    if (pathInfo.isEmpty()) {
-      throw new ServletException("Empty path info");
-    }
-    if (!pathInfo.startsWith("/")) {
-      throw new ServletException("Path info does not start with slash: " + pathInfo);
-    }
-    if (pathInfo.contains("/../") || pathInfo.endsWith("/..")) {
-      logger.fine(() -> "Returning 404 for request with \"/../\": " + pathInfo);
-      resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+    if (servletPath.contains("/../") || servletPath.endsWith("/..")) {
+      logger.fine(() -> "Returning 404 for request with \"/../\": " + servletPath);
+      resp.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
-    if (pathInfo.contains("/./") || pathInfo.endsWith("/.")) {
-      logger.fine(() -> "Returning 404 for request with \"/./\": " + pathInfo);
-      resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+    if (servletPath.contains("/./") || servletPath.endsWith("/.")) {
+      logger.fine(() -> "Returning 404 for request with \"/./\": " + servletPath);
+      resp.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
-    if (pathInfo.contains("//")) {
-      logger.fine(() -> "Returning 404 for request with \"//\": " + pathInfo);
-      resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+    if (servletPath.contains("//")) {
+      logger.fine(() -> "Returning 404 for request with \"//\": " + servletPath);
+      resp.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
-    if (pathInfo.indexOf('\\') != -1) {
-      logger.fine(() -> "Returning 404 for request with \"\\\": " + pathInfo);
-      resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+    if (servletPath.indexOf('\\') != -1) {
+      logger.fine(() -> "Returning 404 for request with \"\\\": " + servletPath);
+      resp.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
-    if (pathInfo.indexOf('\u0000') != -1) {
-      logger.fine(() -> "Returning 404 for request with \"\\u0000\": " + pathInfo);
-      resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+    if (servletPath.indexOf('\u0000') != -1) {
+      logger.fine(() -> "Returning 404 for request with \"\\u0000\": " + servletPath);
+      resp.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
-    if (pathInfo.endsWith("/")) {
-      logger.fine(() -> "Returning 404 for request ending with \"/\": " + pathInfo);
-      resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+    if (servletPath.endsWith("/")) {
+      logger.fine(() -> "Returning 404 for request ending with \"/\": " + servletPath);
+      resp.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
-    if (pathInfo.equals("/.index") || pathInfo.startsWith("/.index/")) {
-      logger.fine(() -> "Returning 404 for index request: " + pathInfo);
-      resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+    if (servletPath.equals("/.index") || servletPath.startsWith("/.index/")) {
+      logger.fine(() -> "Returning 404 for index request: " + servletPath);
+      resp.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
     // Only resolve for GET and HEAD methods
     String method = req.getMethod();
     if (HttpServletUtil.METHOD_GET.equals(method) || HttpServletUtil.METHOD_HEAD.equals(method)) {
       // Resolve artifact
-      RESOLVER_RESULT_REQUEST_ATTRIBUTE.context(req).set(resolver.resolveArtifact(pathInfo));
+      RESOLVER_RESULT_REQUEST_ATTRIBUTE.context(req).set(resolver.resolveArtifact(servletPath));
     }
     super.service(req, resp);
   }
@@ -177,11 +171,7 @@ public class MavenRepositoryCache extends HttpServlet {
   }
 
   private static void setHeaders(ResolverResult result, HttpServletResponse resp) {
-    // Do not set when is the default 200
-    int statusCode = result.statusCode();
-    if (statusCode != HttpServletResponse.SC_OK) {
-      resp.setStatus(statusCode);
-    }
+    assert result.statusCode() == HttpServletResponse.SC_OK;
     String contentType = result.contentType();
     if (contentType != null) {
       resp.setContentType(contentType);
@@ -195,22 +185,32 @@ public class MavenRepositoryCache extends HttpServlet {
   @Override
   protected void doHead(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
     ResolverResult result = RESOLVER_RESULT_REQUEST_ATTRIBUTE.context(req).get();
-    setHeaders(result, resp);
+    int statusCode = result.statusCode();
+    if (statusCode != HttpServletResponse.SC_OK) {
+      resp.sendError(statusCode);
+    } else {
+      setHeaders(result, resp);
+    }
   }
 
   @Override
   protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
     ResolverResult result = RESOLVER_RESULT_REQUEST_ATTRIBUTE.context(req).get();
     Long contentLength = result.contentLength();
-    setHeaders(result, resp);
-    IOFunctionE<ServletOutputStream, Long, ServletException> outputWriter = result.outputWriter();
-    if (outputWriter != null) {
-      ServletOutputStream out = resp.getOutputStream();
-      long written = outputWriter.apply(out);
-      if (contentLength != null && written != contentLength) {
-        throw new ServletException("Mismatched content length: Expected " + contentLength + " but wrote " + written);
+    int statusCode = result.statusCode();
+    if (statusCode != HttpServletResponse.SC_OK) {
+      resp.sendError(statusCode);
+    } else {
+      setHeaders(result, resp);
+      IOFunctionE<ServletOutputStream, Long, ServletException> outputWriter = result.outputWriter();
+      if (outputWriter != null) {
+        ServletOutputStream out = resp.getOutputStream();
+        long written = outputWriter.apply(out);
+        if (contentLength != null && written != contentLength) {
+          throw new ServletException("Mismatched content length: Expected " + contentLength + " but wrote " + written);
+        }
+        out.flush();
       }
-      out.flush();
     }
   }
 }

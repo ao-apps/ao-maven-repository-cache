@@ -40,7 +40,6 @@ binding.setVariable('upstreamProjects', [
   // No Jenkins: <groupId>jakarta.servlet</groupId><artifactId>jakarta.servlet-api</artifactId>
 
   // Runtime
-  'error-pages', // <groupId>com.aoapps</groupId><artifactId>ao-error-pages</artifactId>
   'servlet-filter', // <groupId>com.aoapps</groupId><artifactId>ao-servlet-filter</artifactId>
 
   // BOM

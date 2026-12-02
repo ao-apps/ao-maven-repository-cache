@@ -179,7 +179,27 @@ along with ao-maven-repository-cache.  If not, see <https://www.gnu.org/licenses
     <realm-name>Tomcat Manager Application</realm-name>
   </login-config>
 
+  <!-- Servlet mapping to handle error pages -->
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/WEB-INF/error-pages/*</url-pattern>
+  </servlet-mapping>
+
   <!-- Error Pages -->
-  <!-- Using error pages from ao-error-pages:/META-INF/web-fragment.xml -->
+  <error-page>
+    <error-code>404</error-code>
+    <location>/WEB-INF/error-pages/404-not-found.txt</location>
+  </error-page>
+  <error-page>
+    <error-code>500</error-code>
+    <location>/WEB-INF/error-pages/500-error.txt</location>
+  </error-page>
+  <error-page>
+    <exception-type>java.lang.Throwable</exception-type>
+    <location>/WEB-INF/error-pages/500-error.txt</location>
+  </error-page>
+  <error-page>
+    <location>/WEB-INF/error-pages/500-error.txt</location>
+  </error-page>
 
 </web-app>
