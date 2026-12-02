@@ -68,10 +68,10 @@ class Resolver implements AutoCloseable {
   private final int port;
   private final String basePath;
   private final ResolverSettings settings;
-  private final Executors executors;
   private final FileCache fileCache;
   private final HeapCache heapCache;
 
+  private final Executors executors;
   private final HttpClient httpClient;
 
   Resolver(String scheme, String host, int port, String basePath, ResolverSettings settings,
@@ -81,9 +81,9 @@ class Resolver implements AutoCloseable {
     this.port = port;
     this.basePath = basePath;
     this.settings = settings;
-    this.executors = new Executors();
     this.fileCache = fileCache;
     this.heapCache = heapCache;
+    executors = new Executors();
     httpClient = HttpClient.newBuilder()
         .connectTimeout(Duration.ofMillis(settings.timeout()))
         .followRedirects(HttpClient.Redirect.NEVER)
