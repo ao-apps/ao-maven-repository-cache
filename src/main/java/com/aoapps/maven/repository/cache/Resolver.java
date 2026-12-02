@@ -96,7 +96,18 @@ class Resolver implements AutoCloseable {
 
   @Override
   public void close() {
-    executors.close();
+    try {
+      executors.close();
+    } finally {
+      // Java 21: No instanceof, cast, or catch/wrap/throw
+      if (httpClient instanceof AutoCloseable) {
+        try {
+          ((AutoCloseable) httpClient).close();
+        } catch (Exception e) {
+          throw new AssertionError("Java 21: HttpClient.close() does not have any checked exceptions", e);
+        }
+      }
+    }
   }
 
   /**
