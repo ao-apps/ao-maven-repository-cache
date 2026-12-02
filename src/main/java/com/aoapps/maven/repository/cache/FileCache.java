@@ -65,7 +65,7 @@ class FileCache {
   private final Path root;
 
   private FileCache(Path root) {
-    this.root = root;
+    this.root = root.normalize();
   }
 
   /**
