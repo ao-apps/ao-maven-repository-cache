@@ -260,6 +260,8 @@ class Resolver implements AutoCloseable {
           }
         } else if (statusCode == SC_TOO_MANY_REQUESTS) {
           timeBetween = settings.rateLimitedTimeBetween();
+          // TODO: response.headers().firstValue("Retry-After") and taking Math.max(settings.rateLimitedTimeBetween(), retryAfterMillis)
+          //       while clamping to an upper bound in case of misconfigurations
           return heapCache.put(
               filePath,
               ResolverResult.ofStatusCode(statusCode),
