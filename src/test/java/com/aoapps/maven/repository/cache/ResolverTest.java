@@ -156,23 +156,22 @@ public class ResolverTest {
       return StubResponse.ok(jarBytes);
     };
 
-    Resolver resolver = new Resolver(
+    try (Resolver resolver = new Resolver(
         schema, host, port, basePath,
         new ResolverSettings(60_000, 60_000, 0, 1_000, 5_000, 5_000),
-        executors,
         FileCache.create(root),
         new HeapCache()
-    );
+    )) {
+      String pathInfo = "/com/example/demo/1.0/demo-1.0.jar";
+      List<Callable<ResolverResult>> tasks = new ArrayList<>();
+      for (int i = 0; i < 8; i++) {
+        tasks.add(() -> resolver.resolveArtifact(pathInfo));
+      }
 
-    String pathInfo = "/com/example/demo/1.0/demo-1.0.jar";
-    List<Callable<ResolverResult>> tasks = new ArrayList<>();
-    for (int i = 0; i < 8; i++) {
-      tasks.add(() -> resolver.resolveArtifact(pathInfo));
-    }
-
-    for (ResolverResult result : executors.getUnbounded().callAll(tasks)) {
-      assertEquals(HttpServletResponse.SC_OK, result.statusCode());
-      assertEquals(Long.valueOf(jarBytes.length), result.contentLength());
+      for (ResolverResult result : executors.getUnbounded().callAll(tasks)) {
+        assertEquals(HttpServletResponse.SC_OK, result.statusCode());
+        assertEquals(Long.valueOf(jarBytes.length), result.contentLength());
+      }
     }
 
     assertEquals(1, upstreamHits.get());
@@ -191,29 +190,28 @@ public class ResolverTest {
       return StubResponse.status(HttpServletResponse.SC_NOT_FOUND);
     };
 
-    Resolver resolver = new Resolver(
+    try (Resolver resolver = new Resolver(
         schema, host, port, basePath,
         new ResolverSettings(60_000, 60_000, 0, 1_000, 5_000, 5_000),
-        executors,
         FileCache.create(root),
         new HeapCache()
-    );
+    )) {
+      String pathInfo = "/com/example/missing/1.0/missing-1.0.jar";
+      assertEquals(HttpServletResponse.SC_NOT_FOUND, resolver.resolveArtifact(pathInfo).statusCode());
+      assertEquals(HttpServletResponse.SC_NOT_FOUND, resolver.resolveArtifact(pathInfo).statusCode());
+      assertEquals(1, upstreamHits.get());
 
-    String pathInfo = "/com/example/missing/1.0/missing-1.0.jar";
-    assertEquals(HttpServletResponse.SC_NOT_FOUND, resolver.resolveArtifact(pathInfo).statusCode());
-    assertEquals(HttpServletResponse.SC_NOT_FOUND, resolver.resolveArtifact(pathInfo).statusCode());
-    assertEquals(1, upstreamHits.get());
+      // Manually placing the file on disk immediately overrides the cached 404
+      byte[] manualBytes = "manually-seeded-jar".getBytes(StandardCharsets.UTF_8);
+      Path target = root.resolve("com/example/missing/1.0/missing-1.0.jar");
+      Files.createDirectories(target.getParent());
+      Files.write(target, manualBytes);
 
-    // Manually placing the file on disk immediately overrides the cached 404
-    byte[] manualBytes = "manually-seeded-jar".getBytes(StandardCharsets.UTF_8);
-    Path target = root.resolve("com/example/missing/1.0/missing-1.0.jar");
-    Files.createDirectories(target.getParent());
-    Files.write(target, manualBytes);
-
-    ResolverResult overrideResult = resolver.resolveArtifact(pathInfo);
-    assertEquals(HttpServletResponse.SC_OK, overrideResult.statusCode());
-    assertArrayEquals(manualBytes, Files.readAllBytes(target));
-    assertEquals(1, upstreamHits.get());
+      ResolverResult overrideResult = resolver.resolveArtifact(pathInfo);
+      assertEquals(HttpServletResponse.SC_OK, overrideResult.statusCode());
+      assertArrayEquals(manualBytes, Files.readAllBytes(target));
+      assertEquals(1, upstreamHits.get());
+    }
   }
 
   @Test
@@ -232,28 +230,27 @@ public class ResolverTest {
       }
     };
 
-    Resolver resolver = new Resolver(
+    try (Resolver resolver = new Resolver(
         schema, host, port, basePath,
         new ResolverSettings(60_000, 50, 0, 1_000, 60_000, 5_000),
-        executors,
         FileCache.create(root),
         new HeapCache()
-    );
+    )) {
+      String metaPath = "/com/example/demo/maven-metadata.xml";
+      assertEquals(HttpServletResponse.SC_OK, resolver.resolveArtifact(metaPath).statusCode());
+      assertEquals(HttpServletResponse.SC_OK, resolver.resolveArtifact(metaPath).statusCode());
+      assertEquals(1, metaHits.get());
 
-    String metaPath = "/com/example/demo/maven-metadata.xml";
-    assertEquals(HttpServletResponse.SC_OK, resolver.resolveArtifact(metaPath).statusCode());
-    assertEquals(HttpServletResponse.SC_OK, resolver.resolveArtifact(metaPath).statusCode());
-    assertEquals(1, metaHits.get());
+      // Wait past 50ms metaTtl and verify fresh fetch
+      Thread.sleep(75);
+      assertEquals(HttpServletResponse.SC_OK, resolver.resolveArtifact(metaPath).statusCode());
+      assertEquals(2, metaHits.get());
 
-    // Wait past 50ms metaTtl and verify fresh fetch
-    Thread.sleep(75);
-    assertEquals(HttpServletResponse.SC_OK, resolver.resolveArtifact(metaPath).statusCode());
-    assertEquals(2, metaHits.get());
-
-    // Verify 429 is cached for rateLimitedTimeBetween
-    String throttledPath = "/com/example/throttled/1.0/throttled-1.0.pom";
-    assertEquals(429, resolver.resolveArtifact(throttledPath).statusCode());
-    assertEquals(429, resolver.resolveArtifact(throttledPath).statusCode());
-    assertEquals(1, rateLimitHits.get());
+      // Verify 429 is cached for rateLimitedTimeBetween
+      String throttledPath = "/com/example/throttled/1.0/throttled-1.0.pom";
+      assertEquals(429, resolver.resolveArtifact(throttledPath).statusCode());
+      assertEquals(429, resolver.resolveArtifact(throttledPath).statusCode());
+      assertEquals(1, rateLimitHits.get());
+    }
   }
 }

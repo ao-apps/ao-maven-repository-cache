@@ -55,7 +55,7 @@ import java.util.logging.Logger;
  *
  * @author  AO Industries, Inc.
  */
-class Resolver {
+class Resolver implements AutoCloseable {
 
   private static final Logger logger = Logger.getLogger(Resolver.class.getName());
 
@@ -74,14 +74,14 @@ class Resolver {
 
   private final HttpClient httpClient;
 
-  Resolver(String scheme, String host, int port, String basePath, ResolverSettings settings, Executors executors,
+  Resolver(String scheme, String host, int port, String basePath, ResolverSettings settings,
       FileCache fileCache, HeapCache heapCache) {
     this.scheme = scheme;
     this.host = host;
     this.port = port;
     this.basePath = basePath;
     this.settings = settings;
-    this.executors = executors;
+    this.executors = new Executors();
     this.fileCache = fileCache;
     this.heapCache = heapCache;
     httpClient = HttpClient.newBuilder()
@@ -90,8 +90,13 @@ class Resolver {
         .build();
   }
 
-  Resolver(ResolverSettings settings, Executors executors, FileCache fileCache, HeapCache heapCache) {
-    this("https", "repo.maven.apache.org", -1, "/maven2", settings, executors, fileCache, heapCache);
+  Resolver(ResolverSettings settings, FileCache fileCache, HeapCache heapCache) {
+    this("https", "repo.maven.apache.org", -1, "/maven2", settings, fileCache, heapCache);
+  }
+
+  @Override
+  public void close() {
+    executors.close();
   }
 
   /**

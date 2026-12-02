@@ -23,7 +23,6 @@
 
 package com.aoapps.maven.repository.cache;
 
-import com.aoapps.concurrent.Executors;
 import com.aoapps.lang.Strings;
 import com.aoapps.lang.io.function.IOFunctionE;
 import com.aoapps.servlet.attribute.ScopeEE;
@@ -63,7 +62,6 @@ public class MavenRepositoryCache extends HttpServlet {
 
   private static final long serialVersionUID = 1L;
 
-  private transient Executors executors;
   private transient FileCache fileCache;
   private transient HeapCache heapCache;
   private transient Resolver resolver;
@@ -71,7 +69,6 @@ public class MavenRepositoryCache extends HttpServlet {
   @Override
   public void init(ServletConfig config) throws ServletException {
     super.init(config);
-    executors = new Executors();
     ServletContext context = config.getServletContext();
     try {
       String path = context.getInitParameter("com.aoapps.maven.repository.fileCache.path");
@@ -96,7 +93,6 @@ public class MavenRepositoryCache extends HttpServlet {
           getInitParamLong(context, "com.aoapps.maven.repository.request.rateLimitedTimeBetween", 60000),
           getInitParamLong(context, "com.aoapps.maven.repository.request.timeout", 30000)
         ),
-        executors,
         fileCache,
         heapCache
     );
@@ -104,8 +100,8 @@ public class MavenRepositoryCache extends HttpServlet {
 
   @Override
   public void destroy() {
-    if (executors != null) {
-      executors.close();
+    if (resolver != null) {
+      resolver.close();
     }
   }
 
