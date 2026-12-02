@@ -209,12 +209,12 @@ public class MavenRepositoryCache extends HttpServlet {
     setHeaders(result, resp);
     IOFunctionE<ServletOutputStream, Long, ServletException> outputWriter = result.outputWriter();
     if (outputWriter != null) {
-      try (ServletOutputStream out = resp.getOutputStream()) {
-        long written = outputWriter.apply(out);
-        if (contentLength != null && written != contentLength) {
-          throw new ServletException("Mismatched content length: Expected " + contentLength + " but wrote " + written);
-        }
+      ServletOutputStream out = resp.getOutputStream();
+      long written = outputWriter.apply(out);
+      if (contentLength != null && written != contentLength) {
+        throw new ServletException("Mismatched content length: Expected " + contentLength + " but wrote " + written);
       }
+      out.flush();
     }
   }
 }
