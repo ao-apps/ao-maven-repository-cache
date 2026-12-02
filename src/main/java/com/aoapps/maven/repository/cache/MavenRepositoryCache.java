@@ -181,7 +181,11 @@ public class MavenRepositoryCache extends HttpServlet {
   }
 
   private static void setHeaders(ResolverResult result, HttpServletResponse resp) {
-    resp.setStatus(result.statusCode());
+    // Do not set when is the default 200
+    int statusCode = result.statusCode();
+    if (statusCode != HttpServletResponse.SC_OK) {
+      resp.setStatus(statusCode);
+    }
     String contentType = result.contentType();
     if (contentType != null) {
       resp.setContentType(contentType);
