@@ -37,7 +37,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.logging.Logger;
 
@@ -85,7 +84,7 @@ public class MavenRepositoryCache extends HttpServlet {
       }
       fileCache = FileCache.create(fileCachePath);
     } catch (IOException e) {
-      throw new UncheckedIOException(e);
+      throw new ServletException(e);
     }
     heapCache = new HeapCache();
     resolver = new Resolver(
