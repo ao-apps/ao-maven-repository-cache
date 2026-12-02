@@ -145,6 +145,16 @@ public class MavenRepositoryCache extends HttpServlet {
       resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
+    if (pathInfo.indexOf('\\') != -1) {
+      logger.fine(() -> "Returning 404 for request with \"\\\": " + pathInfo);
+      resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+      return;
+    }
+    if (pathInfo.indexOf('\u0000') != -1) {
+      logger.fine(() -> "Returning 404 for request with \"\\u0000\": " + pathInfo);
+      resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+      return;
+    }
     if (pathInfo.endsWith("/")) {
       logger.fine(() -> "Returning 404 for request ending with \"/\": " + pathInfo);
       resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
