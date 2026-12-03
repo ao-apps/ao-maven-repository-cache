@@ -73,7 +73,7 @@ record ResolverResult(
     long length = 0;
     GZIPOutputStream gzipOut = null;
     try {
-      byte[] buff = BufferManager.getBytes();
+      byte[] buff = BufferManager.Bytes.get();
       try {
         int readBytes;
         while ((readBytes = in.read(buff)) != -1) {
@@ -94,7 +94,7 @@ record ResolverResult(
           }
         }
       } finally {
-        BufferManager.release(buff, false);
+        BufferManager.Bytes.release(buff, 0); // public artifacts, no zero-fill
       }
     } finally {
       if (gzipOut != null) {
@@ -107,6 +107,7 @@ record ResolverResult(
       compressed = false;
       bytes = uncompressedOut.toByteArray();
     } else {
+      assert gzipOutBytes != null : "Has switched to GZIP compression";
       compressed = true;
       bytes = gzipOutBytes.toByteArray();
     }
