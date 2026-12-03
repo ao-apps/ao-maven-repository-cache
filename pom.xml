@@ -56,15 +56,15 @@ along with ao-maven-repository-cache.  If not, see <https://www.gnu.org/licenses
     <publish.tomcat7-maven-plugin.1.warmup-get-url.3>https://central.maven.aoapps.com/org/apache/commons/commons-lang3/${commons-lang3.version}/commons-lang3-${commons-lang3.version}.pom</publish.tomcat7-maven-plugin.1.warmup-get-url.3>
     <publish.tomcat7-maven-plugin.2.server>tomcat7-maven-plugin-central.private.jenkins.aoindustries.com</publish.tomcat7-maven-plugin.2.server>
     <publish.tomcat7-maven-plugin.2.url>${tomcat7-maven-plugin-central.private.jenkins.aoindustries.com}</publish.tomcat7-maven-plugin.2.url>
-    <publish.tomcat7-maven-plugin.2.GetWarFileFingerprint-url>http://central.private.jenkins.aoindustries.com/ao-servlet-util/tomcat/GetWarFileFingerprint</publish.tomcat7-maven-plugin.2.GetWarFileFingerprint-url>
-    <publish.tomcat7-maven-plugin.2.warmup-get-url.1>http://central.private.jenkins.aoindustries.com/.meta/prefixes.txt</publish.tomcat7-maven-plugin.2.warmup-get-url.1>
-    <publish.tomcat7-maven-plugin.2.warmup-get-url.2>http://central.private.jenkins.aoindustries.com/org/apache/commons/commons-lang3/maven-metadata.xml</publish.tomcat7-maven-plugin.2.warmup-get-url.2>
-    <publish.tomcat7-maven-plugin.2.warmup-get-url.3>http://central.private.jenkins.aoindustries.com/org/apache/commons/commons-lang3/${commons-lang3.version}/commons-lang3-${commons-lang3.version}.pom</publish.tomcat7-maven-plugin.2.warmup-get-url.3>
+    <publish.tomcat7-maven-plugin.2.GetWarFileFingerprint-url>http://127.0.0.1:18081/ao-servlet-util/tomcat/GetWarFileFingerprint</publish.tomcat7-maven-plugin.2.GetWarFileFingerprint-url>
+    <publish.tomcat7-maven-plugin.2.warmup-get-url.1>http://127.0.0.1:18081/.meta/prefixes.txt</publish.tomcat7-maven-plugin.2.warmup-get-url.1>
+    <publish.tomcat7-maven-plugin.2.warmup-get-url.2>http://127.0.0.1:18081/org/apache/commons/commons-lang3/maven-metadata.xml</publish.tomcat7-maven-plugin.2.warmup-get-url.2>
+    <publish.tomcat7-maven-plugin.2.warmup-get-url.3>http://127.0.0.1:18081/org/apache/commons/commons-lang3/${commons-lang3.version}/commons-lang3-${commons-lang3.version}.pom</publish.tomcat7-maven-plugin.2.warmup-get-url.3>
     <!-- Parallel Deployment -->
     <publish.tomcat7-maven-plugin.1.path>/ROOT</publish.tomcat7-maven-plugin.1.path>
     <publish.tomcat7-maven-plugin.1.GetParallelDeploymentVersion-url>https://central.maven.aoapps.com/ao-servlet-util/tomcat/GetParallelDeploymentVersion</publish.tomcat7-maven-plugin.1.GetParallelDeploymentVersion-url>
     <publish.tomcat7-maven-plugin.2.path>/ROOT</publish.tomcat7-maven-plugin.2.path>
-    <publish.tomcat7-maven-plugin.2.GetParallelDeploymentVersion-url>http://central.private.jenkins.aoindustries.com/ao-servlet-util/tomcat/GetParallelDeploymentVersion</publish.tomcat7-maven-plugin.2.GetParallelDeploymentVersion-url>
+    <publish.tomcat7-maven-plugin.2.GetParallelDeploymentVersion-url>http://127.0.0.1:18081/ao-servlet-util/tomcat/GetParallelDeploymentVersion</publish.tomcat7-maven-plugin.2.GetParallelDeploymentVersion-url>
   </properties>
 
   <name>AO Maven Repository Cache</name>
@@ -217,6 +217,18 @@ along with ao-maven-repository-cache.  If not, see <https://www.gnu.org/licenses
           </plugin>
         </plugins>
       </build>
+    </profile>
+    <profile>
+      <id>jenkins</id>
+      <properties>
+        <!-- Jenkins publish settings -->
+        <publish.tomcat7-maven-plugin.2.GetWarFileFingerprint-url>http://central.private.jenkins.aoindustries.com/ao-servlet-util/tomcat/GetWarFileFingerprint</publish.tomcat7-maven-plugin.2.GetWarFileFingerprint-url>
+        <publish.tomcat7-maven-plugin.2.warmup-get-url.1>http://central.private.jenkins.aoindustries.com/.meta/prefixes.txt</publish.tomcat7-maven-plugin.2.warmup-get-url.1>
+        <publish.tomcat7-maven-plugin.2.warmup-get-url.2>http://central.private.jenkins.aoindustries.com/org/apache/commons/commons-lang3/maven-metadata.xml</publish.tomcat7-maven-plugin.2.warmup-get-url.2>
+        <publish.tomcat7-maven-plugin.2.warmup-get-url.3>http://central.private.jenkins.aoindustries.com/org/apache/commons/commons-lang3/${commons-lang3.version}/commons-lang3-${commons-lang3.version}.pom</publish.tomcat7-maven-plugin.2.warmup-get-url.3>
+        <!-- Parallel Deployment -->
+        <publish.tomcat7-maven-plugin.2.GetParallelDeploymentVersion-url>http://central.private.jenkins.aoindustries.com/ao-servlet-util/tomcat/GetParallelDeploymentVersion</publish.tomcat7-maven-plugin.2.GetParallelDeploymentVersion-url>
+      </properties>
     </profile>
   </profiles>
 
