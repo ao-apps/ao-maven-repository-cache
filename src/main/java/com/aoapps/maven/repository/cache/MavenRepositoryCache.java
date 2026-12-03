@@ -60,6 +60,24 @@ public class MavenRepositoryCache extends HttpServlet {
     return Long.parseLong(value);
   }
 
+  /**
+   * The very aggressive, <code>cache-control</code> header value for immutable artifacts.
+   */
+  // In order documented at https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control
+  private static final String IMMUTABLE_CACHE_CONTROL =
+      // Cacheability
+      "public"
+          // Expiration (1 year = 365.25 days)
+          + ",max-age=31557600"
+          // + ",s-maxage=31557600" // Use same value for proxies
+          // max-stale is client request directive
+          // + ",max-stale=31557600"
+          // Skip stale on immutable
+          // + ",stale-while-revalidate=31557600"
+          // + ",stale-if-error=31557600"
+          // Revalidation and reloading
+          + ",immutable";
+
   private static final long serialVersionUID = 1L;
 
   private transient FileCache fileCache;
@@ -179,6 +197,9 @@ public class MavenRepositoryCache extends HttpServlet {
     Long contentLength = result.contentLength();
     if (contentLength != null) {
       resp.setContentLengthLong(contentLength);
+    }
+    if (result.immutable()) {
+      resp.setHeader("cache-control", IMMUTABLE_CACHE_CONTROL);
     }
   }
 

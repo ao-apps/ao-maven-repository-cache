@@ -50,6 +50,7 @@ record ResolverResult(
     Long lastModified,
     String contentType,
     Long contentLength,
+    boolean immutable,
     IOFunctionE<ServletOutputStream, Long, ServletException> outputWriter
 ) {
 
@@ -59,6 +60,7 @@ record ResolverResult(
         FileCache.getLastModified(filePath),
         FileCache.getContentType(filePath),
         FileCache.getContentLength(filePath),
+        true,
         out -> FileCache.writeTo(filePath, out)
     );
   }
@@ -122,6 +124,7 @@ record ResolverResult(
         lastModifiedMillis,
         FileCache.getContentType(filePath),
         length,
+        false,
         out -> {
           if (compressed) {
             try (GZIPInputStream gzipIn = new GZIPInputStream(new ByteArrayInputStream(bytes))) {
@@ -141,6 +144,7 @@ record ResolverResult(
         null,
         null,
         null,
+        false,
         null
     );
   }
