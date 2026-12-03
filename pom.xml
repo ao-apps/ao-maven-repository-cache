@@ -65,6 +65,9 @@ along with ao-maven-repository-cache.  If not, see <https://www.gnu.org/licenses
     <publish.tomcat7-maven-plugin.1.GetParallelDeploymentVersion-url>https://central.maven.aoapps.com/ao-servlet-util/tomcat/GetParallelDeploymentVersion</publish.tomcat7-maven-plugin.1.GetParallelDeploymentVersion-url>
     <publish.tomcat7-maven-plugin.2.path>/ROOT</publish.tomcat7-maven-plugin.2.path>
     <publish.tomcat7-maven-plugin.2.GetParallelDeploymentVersion-url>http://127.0.0.1:18081/ao-servlet-util/tomcat/GetParallelDeploymentVersion</publish.tomcat7-maven-plugin.2.GetParallelDeploymentVersion-url>
+    <!-- Temporary SSH tunnel is created during default publish, with Jenkins skipping the tunnel and doing direct deployment -->
+    <publish.ssh-tunnel.create.phase>install</publish.ssh-tunnel.create.phase>
+    <publish.ssh-tunnel.destroy.phase>deploy</publish.ssh-tunnel.destroy.phase>
   </properties>
 
   <name>AO Maven Repository Cache</name>
@@ -219,6 +222,65 @@ along with ao-maven-repository-cache.  If not, see <https://www.gnu.org/licenses
       </build>
     </profile>
     <profile>
+      <id>publish</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId><artifactId>maven-antrun-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>publish.ssh-tunnel.create</id><phase>${publish.ssh-tunnel.create.phase}</phase><goals><goal>run</goal></goals>
+                <configuration>
+                  <target>
+                    <mkdir dir="${project.build.directory}" />
+                    <exec executable="ssh" failonerror="true">
+                      <arg value="-l" />
+                      <arg value="aoadmin" />
+                      <arg value="-i" />
+                      <arg value="${user.home}/.aossh/id_rsa" />
+                      <arg value="-f" />
+                      <arg value="-M" />
+                      <arg value="-S" />
+                      <arg value="${project.build.directory}/ssh-tunnel.sock" />
+                      <arg value="-o" />
+                      <arg value="ExitOnForwardFailure=yes" />
+                      <arg value="-L" />
+                      <arg value="127.0.0.1:18081:central.private.jenkins.aoindustries.com:80" />
+                      <arg value="jenkins.aoindustries.com" />
+                      <arg value="sleep" />
+                      <arg value="30" />
+                    </exec>
+                  </target>
+                </configuration>
+              </execution>
+              <execution>
+                <id>publish.ssh-tunnel.destroy</id>
+                <phase>${publish.ssh-tunnel.destroy.phase}</phase>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <exec executable="ssh" failonerror="false">
+                      <arg value="-l" />
+                      <arg value="aoadmin" />
+                      <arg value="-i" />
+                      <arg value="${user.home}/.aossh/id_rsa" />
+                      <arg value="-S" />
+                      <arg value="${project.build.directory}/ssh-tunnel.sock" />
+                      <arg value="-O" />
+                      <arg value="exit" />
+                      <arg value="jenkins.aoindustries.com" />
+                    </exec>
+                  </target>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
       <id>jenkins</id>
       <properties>
         <!-- Jenkins publish settings -->
@@ -228,6 +290,9 @@ along with ao-maven-repository-cache.  If not, see <https://www.gnu.org/licenses
         <publish.tomcat7-maven-plugin.2.warmup-get-url.3>http://central.private.jenkins.aoindustries.com/org/apache/commons/commons-lang3/${commons-lang3.version}/commons-lang3-${commons-lang3.version}.pom</publish.tomcat7-maven-plugin.2.warmup-get-url.3>
         <!-- Parallel Deployment -->
         <publish.tomcat7-maven-plugin.2.GetParallelDeploymentVersion-url>http://central.private.jenkins.aoindustries.com/ao-servlet-util/tomcat/GetParallelDeploymentVersion</publish.tomcat7-maven-plugin.2.GetParallelDeploymentVersion-url>
+        <!-- Temporary SSH tunnel is created during default publish, with Jenkins skipping the tunnel and doing direct deployment -->
+        <publish.ssh-tunnel.create.phase>none</publish.ssh-tunnel.create.phase>
+        <publish.ssh-tunnel.destroy.phase>none</publish.ssh-tunnel.destroy.phase>
       </properties>
     </profile>
   </profiles>
