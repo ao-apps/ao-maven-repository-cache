@@ -74,6 +74,11 @@ class Resolver implements AutoCloseable {
   private final Executors executors;
   private final HttpClient httpClient;
 
+  /**
+   * The start of the path for /.meta, which is the only allowed dot-prefixed path segment, all others are 404'ed.
+   */
+  static final String META_PATH_PREFIX = "/.meta/";
+
   Resolver(String scheme, String host, int port, String basePath, ResolverSettings settings,
       FileCache fileCache, HeapCache heapCache) {
     this.scheme = scheme;
@@ -195,7 +200,7 @@ class Resolver implements AutoCloseable {
 
   private static boolean isMetadata(String pathInfo) {
     if (
-        pathInfo.startsWith("/.meta/")
+        pathInfo.startsWith(META_PATH_PREFIX)
         || pathInfo.equals("/last_updated.txt")
           || pathInfo.equals("/robots.txt")
     ) {

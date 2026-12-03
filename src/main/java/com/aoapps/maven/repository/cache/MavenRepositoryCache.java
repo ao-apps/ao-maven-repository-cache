@@ -23,6 +23,8 @@
 
 package com.aoapps.maven.repository.cache;
 
+import static com.aoapps.maven.repository.cache.Resolver.META_PATH_PREFIX;
+
 import com.aoapps.lang.Strings;
 import com.aoapps.lang.io.function.IOFunctionE;
 import com.aoapps.servlet.attribute.ScopeEE;
@@ -138,13 +140,15 @@ public class MavenRepositoryCache extends HttpServlet {
     if (!servletPath.startsWith("/")) {
       throw new ServletException("servletPath does not start with slash: " + servletPath);
     }
-    if (servletPath.contains("/../") || servletPath.endsWith("/..")) {
-      logger.fine(() -> "Returning 404 for request with \"/../\": " + servletPath);
-      resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-      return;
-    }
-    if (servletPath.contains("/./") || servletPath.endsWith("/.")) {
-      logger.fine(() -> "Returning 404 for request with \"/./\": " + servletPath);
+    // Disallow all "/." except "/.meta/" at start
+    // This also catches "/../" and "/.."
+    // This also catches "/./" and "/."
+    assert META_PATH_PREFIX.endsWith("/") : "Will subtract one from length to keep this slash";
+    String checkForNoDotSlash = servletPath.startsWith(META_PATH_PREFIX)
+        ? servletPath.substring(META_PATH_PREFIX.length() - 1)
+        : servletPath;
+    if (checkForNoDotSlash.contains("/.")) {
+      logger.fine(() -> "Returning 404 for request with hidden path other than \"" + META_PATH_PREFIX + "\": " + servletPath);
       resp.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
@@ -165,11 +169,6 @@ public class MavenRepositoryCache extends HttpServlet {
     }
     if (servletPath.endsWith("/")) {
       logger.fine(() -> "Returning 404 for request ending with \"/\": " + servletPath);
-      resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-      return;
-    }
-    if (servletPath.equals("/.index") || servletPath.startsWith("/.index/")) {
-      logger.fine(() -> "Returning 404 for index request: " + servletPath);
       resp.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
