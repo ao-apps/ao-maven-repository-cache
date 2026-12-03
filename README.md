@@ -1,8 +1,8 @@
 # [<img src="ao-logo.png" alt="AO Logo" width="35" height="40">](https://github.com/ao-apps) [AO OSS](https://github.com/ao-apps/ao-oss) / [Maven Repository Cache](https://github.com/ao-apps/ao-maven-repository-cache)
 
-[![project: alpha](https://oss.aoapps.com/ao-badges/project-alpha.svg)](https://aoindustries.com/life-cycle#project-alpha)
-[![management: preview](https://oss.aoapps.com/ao-badges/management-preview.svg)](https://aoindustries.com/life-cycle#management-preview)
-[![packaging: developmental](https://oss.aoapps.com/ao-badges/packaging-developmental.svg)](https://aoindustries.com/life-cycle#packaging-developmental)  
+[![project: beta](https://oss.aoapps.com/ao-badges/project-beta.svg)](https://aoindustries.com/life-cycle#project-beta)
+[![management: production](https://oss.aoapps.com/ao-badges/management-production.svg)](https://aoindustries.com/life-cycle#management-production)
+[![packaging: active](https://oss.aoapps.com/ao-badges/packaging-active.svg)](https://aoindustries.com/life-cycle#packaging-active)  
 [![java: &gt;= 17](https://oss.aoapps.com/ao-badges/java-17.svg)](https://docs.oracle.com/en/java/javase/17/)
 [![jakarta ee: &gt;= 10](https://oss.aoapps.com/ao-badges/jakartaee-10.svg)](https://jakarta.ee/release/10/)
 [![semantic versioning: 2.0.0](https://oss.aoapps.com/ao-badges/semver-2.0.0.svg)](https://semver.org/spec/v2.0.0.html)

@@ -34,15 +34,16 @@ along with ao-maven-repository-cache.  If not, see <https://www.gnu.org/licenses
     title="@{documented.name}"
     description="@{documented.description}"
     datePublished="2026-11-30T19:37:16Z"
+    dateModified="2026-12-03T17:44:52Z"
   >
     <core:child page="changelog.jspx" />
     <core:child page="apidocs/index.jspx" />
     <header>
       <ao:include
         page="/ao-badges/badges.inc.jspx"
-        arg.projectStatus="alpha"
-        arg.managementStatus="preview"
-        arg.packagingStatus="developmental"
+        arg.projectStatus="beta"
+        arg.managementStatus="production"
+        arg.packagingStatus="active"
         arg.javaseVersion="@{documented.javase.version}"
         arg.jakartaeeVersion="@{documented.javaee.version}"
         arg.semanticVersioning="2.0.0"
