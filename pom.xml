@@ -52,8 +52,14 @@ along with ao-maven-repository-cache.  If not, see <https://www.gnu.org/licenses
     <publish.tomcat7-maven-plugin.1.url>${tomcat7-maven-plugin-central.maven.aoapps.com}</publish.tomcat7-maven-plugin.1.url>
     <publish.tomcat7-maven-plugin.1.GetWarFileFingerprint-url>https://central.maven.aoapps.com/ao-servlet-util/tomcat/GetWarFileFingerprint</publish.tomcat7-maven-plugin.1.GetWarFileFingerprint-url>
     <publish.tomcat7-maven-plugin.1.warmup-get-url.1>https://central.maven.aoapps.com/.meta/prefixes.txt</publish.tomcat7-maven-plugin.1.warmup-get-url.1>
+    <publish.tomcat7-maven-plugin.1.warmup-get-url.1.username>${publish-central.maven.aoapps.com-warmup-get-username}</publish.tomcat7-maven-plugin.1.warmup-get-url.1.username>
+    <publish.tomcat7-maven-plugin.1.warmup-get-url.1.password>${publish-central.maven.aoapps.com-warmup-get-password}</publish.tomcat7-maven-plugin.1.warmup-get-url.1.password>
     <publish.tomcat7-maven-plugin.1.warmup-get-url.2>https://central.maven.aoapps.com/org/apache/commons/commons-lang3/maven-metadata.xml</publish.tomcat7-maven-plugin.1.warmup-get-url.2>
+    <publish.tomcat7-maven-plugin.1.warmup-get-url.2.username>${publish-central.maven.aoapps.com-warmup-get-username}</publish.tomcat7-maven-plugin.1.warmup-get-url.2.username>
+    <publish.tomcat7-maven-plugin.1.warmup-get-url.2.password>${publish-central.maven.aoapps.com-warmup-get-password}</publish.tomcat7-maven-plugin.1.warmup-get-url.2.password>
     <publish.tomcat7-maven-plugin.1.warmup-get-url.3>https://central.maven.aoapps.com/org/apache/commons/commons-lang3/${commons-lang3.version}/commons-lang3-${commons-lang3.version}.pom</publish.tomcat7-maven-plugin.1.warmup-get-url.3>
+    <publish.tomcat7-maven-plugin.1.warmup-get-url.3.username>${publish-central.maven.aoapps.com-warmup-get-username}</publish.tomcat7-maven-plugin.1.warmup-get-url.3.username>
+    <publish.tomcat7-maven-plugin.1.warmup-get-url.3.password>${publish-central.maven.aoapps.com-warmup-get-password}</publish.tomcat7-maven-plugin.1.warmup-get-url.3.password>
     <publish.tomcat7-maven-plugin.2.server>tomcat7-maven-plugin-central.private.jenkins.aoindustries.com</publish.tomcat7-maven-plugin.2.server>
     <publish.tomcat7-maven-plugin.2.url>${tomcat7-maven-plugin-central.private.jenkins.aoindustries.com}</publish.tomcat7-maven-plugin.2.url>
     <publish.tomcat7-maven-plugin.2.GetWarFileFingerprint-url>http://127.0.0.1:18081/ao-servlet-util/tomcat/GetWarFileFingerprint</publish.tomcat7-maven-plugin.2.GetWarFileFingerprint-url>
