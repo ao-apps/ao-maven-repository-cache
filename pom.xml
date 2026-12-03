@@ -45,6 +45,18 @@ along with ao-maven-repository-cache.  If not, see <https://www.gnu.org/licenses
     <!-- Jakarta EE 10 -->
     <javaee.version>10</javaee.version>
     <javadoc.link.javaee>${javadoc.link.jakartaee.10}</javadoc.link.javaee>
+    <!-- Dependencies -->
+    <commons-lang3.version>3.22.0</commons-lang3.version>
+    <!-- Default publish settings -->
+    <publish.tomcat7-maven-plugin.1.server>tomcat7-maven-plugin-central.maven.aoapps.com</publish.tomcat7-maven-plugin.1.server>
+    <publish.tomcat7-maven-plugin.1.url>${tomcat7-maven-plugin-central.maven.aoapps.com}</publish.tomcat7-maven-plugin.1.url>
+    <publish.tomcat7-maven-plugin.1.GetWarFileFingerprint-url>https://central.maven.aoapps.com/ao-servlet-util/tomcat/GetWarFileFingerprint</publish.tomcat7-maven-plugin.1.GetWarFileFingerprint-url>
+    <publish.tomcat7-maven-plugin.1.warmup-get-url.1>https://central.maven.aoapps.com/.meta/prefixes.txt</publish.tomcat7-maven-plugin.1.warmup-get-url.1>
+    <publish.tomcat7-maven-plugin.1.warmup-get-url.2>https://central.maven.aoapps.com/org/apache/commons/commons-lang3/maven-metadata.xml</publish.tomcat7-maven-plugin.1.warmup-get-url.2>
+    <publish.tomcat7-maven-plugin.1.warmup-get-url.3>https://central.maven.aoapps.com/org/apache/commons/commons-lang3/${commons-lang3.version}/commons-lang3-${commons-lang3.version}.pom</publish.tomcat7-maven-plugin.1.warmup-get-url.3>
+    <!-- Parallel Deployment -->
+    <publish.tomcat7-maven-plugin.1.path>/ROOT</publish.tomcat7-maven-plugin.1.path>
+    <publish.tomcat7-maven-plugin.1.GetParallelDeploymentVersion-url>https://central.maven.aoapps.com/ao-servlet-util/tomcat/GetParallelDeploymentVersion</publish.tomcat7-maven-plugin.1.GetParallelDeploymentVersion-url>
   </properties>
 
   <name>AO Maven Repository Cache</name>
@@ -233,7 +245,7 @@ along with ao-maven-repository-cache.  If not, see <https://www.gnu.org/licenses
         <groupId>com.aoapps</groupId><artifactId>ao-tlds</artifactId><version>2.1.0${POST-SNAPSHOT}</version>
       </dependency>
       <dependency>
-        <groupId>org.apache.commons</groupId><artifactId>commons-lang3</artifactId><version>3.22.0</version>
+        <groupId>org.apache.commons</groupId><artifactId>commons-lang3</artifactId><version>${commons-lang3.version}</version>
       </dependency>
       <dependency>
         <groupId>jakarta.el</groupId><artifactId>jakarta.el-api</artifactId><version>5.0.1</version>
