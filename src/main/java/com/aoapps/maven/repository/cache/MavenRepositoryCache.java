@@ -196,7 +196,6 @@ public class MavenRepositoryCache extends HttpServlet {
   @Override
   protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
     ResolverResult result = RESOLVER_RESULT_REQUEST_ATTRIBUTE.context(req).get();
-    Long contentLength = result.contentLength();
     int statusCode = result.statusCode();
     if (statusCode != HttpServletResponse.SC_OK) {
       resp.sendError(statusCode);
@@ -206,6 +205,7 @@ public class MavenRepositoryCache extends HttpServlet {
       if (outputWriter != null) {
         ServletOutputStream out = resp.getOutputStream();
         long written = outputWriter.apply(out);
+        Long contentLength = result.contentLength();
         if (contentLength != null && written != contentLength) {
           throw new ServletException("Mismatched content length: Expected " + contentLength + " but wrote " + written);
         }
