@@ -42,6 +42,7 @@ import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
@@ -73,6 +74,7 @@ class Resolver implements AutoCloseable {
 
   private final Executors executors;
   private final HttpClient httpClient;
+  private final String userAgent;
 
   /**
    * The start of the path for /.meta, which is the only allowed dot-prefixed path segment, all others are 404'ed.
@@ -93,6 +95,19 @@ class Resolver implements AutoCloseable {
         .connectTimeout(Duration.ofMillis(settings.timeout()))
         .followRedirects(HttpClient.Redirect.NEVER)
         .build();
+    String version = Objects.requireNonNull(Maven.properties.getProperty("project.version"));
+    // Strip any -POST-SNAPSHOT from version
+    String postSnapshot = "-POST-SNAPSHOT";
+    if (version.endsWith(postSnapshot)) {
+      version = version.substring(0, version.length() - postSnapshot.length());
+    }
+    String projectUrl = Objects.requireNonNull(Maven.properties.getProperty("project.url"));
+    if (projectUrl.indexOf(')') != -1) {
+      throw new IllegalStateException("project.url contains ')': " + projectUrl);
+    }
+    userAgent = Objects.requireNonNull(Maven.properties.getProperty("project.artifactId"))
+        + '/' + version
+        + " (+" + projectUrl + ')';
   }
 
   Resolver(ResolverSettings settings, FileCache fileCache, HeapCache heapCache) {
@@ -234,6 +249,7 @@ class Resolver implements AutoCloseable {
     try {
       URI artifactUri = new URI(scheme, null, host, port, basePath + pathInfo, null, null);
       HttpRequest request = HttpRequest.newBuilder(artifactUri)
+          .header("User-Agent", userAgent)
           .timeout(Duration.ofMillis(settings.timeout()))
           .GET()
           .build();
