@@ -25,6 +25,7 @@ package com.aoapps.maven.repository.cache;
 
 import com.aoapps.lang.util.PropertiesUtils;
 import java.io.IOException;
+import java.util.Objects;
 import java.util.Properties;
 
 /**
@@ -39,13 +40,27 @@ final class Maven {
     throw new AssertionError();
   }
 
-  static final Properties properties;
+  static final String USER_AGENT;
 
   static {
+    Properties properties;
     try {
       properties = PropertiesUtils.loadFromResource(Maven.class, "Maven.properties");
     } catch (IOException e) {
       throw new ExceptionInInitializerError(e);
     }
+    String version = Objects.requireNonNull(Maven.properties.getProperty("project.version"));
+    // Strip any -POST-SNAPSHOT from version
+    String postSnapshot = "-POST-SNAPSHOT";
+    if (version.endsWith(postSnapshot)) {
+      version = version.substring(0, version.length() - postSnapshot.length());
+    }
+    String projectUrl = Objects.requireNonNull(Maven.properties.getProperty("project.url"));
+    if (projectUrl.indexOf(')') != -1) {
+      throw new IllegalStateException("project.url contains ')': " + projectUrl);
+    }
+    USER_AGENT = Objects.requireNonNull(Maven.properties.getProperty("project.artifactId"))
+        + '/' + version
+        + " (+" + projectUrl + ')';
   }
 }
