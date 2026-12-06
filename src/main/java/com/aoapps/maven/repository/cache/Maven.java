@@ -49,17 +49,17 @@ final class Maven {
     } catch (IOException e) {
       throw new ExceptionInInitializerError(e);
     }
-    String version = Objects.requireNonNull(Maven.properties.getProperty("project.version"));
+    String version = Objects.requireNonNull(properties.getProperty("project.version"));
     // Strip any -POST-SNAPSHOT from version
     String postSnapshot = "-POST-SNAPSHOT";
     if (version.endsWith(postSnapshot)) {
       version = version.substring(0, version.length() - postSnapshot.length());
     }
-    String projectUrl = Objects.requireNonNull(Maven.properties.getProperty("project.url"));
+    String projectUrl = Objects.requireNonNull(properties.getProperty("project.url"));
     if (projectUrl.indexOf(')') != -1) {
       throw new IllegalStateException("project.url contains ')': " + projectUrl);
     }
-    USER_AGENT = Objects.requireNonNull(Maven.properties.getProperty("project.artifactId"))
+    USER_AGENT = Objects.requireNonNull(properties.getProperty("project.artifactId"))
         + '/' + version
         + " (+" + projectUrl + ')';
   }
